@@ -22,21 +22,7 @@ It works for code and for any other way of working, such as handling orders or h
 4. **Approve.** Copy the Implement prompt into the chat. Nothing is built before that.
 5. **Check.** The agent builds it and shows where the result matches the drawing and where it differs.
 
-## Try it
-
-Open the page first, then install the skill.
-
-1. **Open the page.** Download this repository and open `plugins/unfoldski/skills/unfoldski/assets/studio/studio.html` in your browser. Nothing is installed. It opens with two drawings. This is the practice one, a cake shop:
-
-   ![The studio page. Left: how cake orders work now. Right: how they should work. Middle: every change between them.](docs/studio.png)
-
-2. **Install the skill.** See the next section.
-
-To use it once without installing it, give your agent the [skill folder](plugins/unfoldski/skills/unfoldski) and ask it to follow `SKILL.md`.
-
 ## Install
-
-Look through the files first if you like. An installed skill stays until you remove it.
 
 **Claude Code**, version 2.1.337 or later:
 
@@ -70,8 +56,6 @@ $unfoldski show me how our authentication works.
 
 In Claude Code, type `/unfoldski` instead of `$unfoldski`. Plain words work too: "Use Unfoldski to show me how our authentication works."
 
-The agent asks before it copies the studio page to your computer. Then it draws and gives you the page to open.
-
 ## What is in it
 
 | File | What it is |
@@ -81,26 +65,13 @@ The agent asks before it copies the studio page to your computer. Then it draws 
 | [studio](plugins/unfoldski/skills/unfoldski/assets/studio) | The page, its help, the font, Mermaid 11.17.2 and their licences |
 | [library](plugins/unfoldski/skills/unfoldski/assets/library) | Two drawings: one explains the skill, one is a made-up example |
 
-## What it does on your computer
+## On your computer
 
-- It copies the studio and two drawings, about 3.9 MB, to `~/temp/unfoldski/` after you say yes. Your drawings are saved there too.
-- It needs no account, server, Node or Python. Nothing runs in the background.
-- The page makes no web requests by itself. Help has three links: our website and two GitHub forms. They open only if you click them. The button next to the logo copies a prompt that removes the logo.
-- Your notes stay in your browser until you copy them.
-- Your agent reads what you ask it to draw, in the same way as in any other chat, so your usual agent settings apply.
-- It builds only after you paste the Implement prompt or clearly ask for it.
+- Everything is in `~/temp/unfoldski/`: the page and your drawings, 3.9 MB to start with.
+- Works offline. No account, server, Node or Python.
+- Notes stay in your browser until you copy them to your agent.
 
-To remove it:
-
-1. **Notes.** Remove open notes in Review before you delete the page. Answered notes, typed answers and settings stay until you clear the browser's data for the page.
-2. **Page and drawings.** Delete `~/temp/unfoldski/`.
-3. **Installed skill.** In Claude Code, run `/plugin uninstall unfoldski@digital-active-skills`. In Codex and Antigravity, delete the `unfoldski` skill folder.
-
-To check that Mermaid is the original file, compare its SHA-256 with [the published one](https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js):
-
-```text
-581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8
-```
+To remove it, run `/plugin uninstall unfoldski@digital-active-skills` in Claude Code, or delete the `unfoldski` skill folder in Codex and Antigravity. Then delete `~/temp/unfoldski/`. Notes go when you clear the browser's data for the page.
 
 ## Make it yours
 
