@@ -1,0 +1,43 @@
+name: Report a problem
+description: Something doesn't work or is hard to understand.
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out private names, code and drawings.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Tell us what you did, what you expected and what you got. A screenshot helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Installing or updating
+        - The agent's drawing or work
+        - The studio page
+        - The instructions or README
+        - I'm not sure
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Which agent do you use?
+      placeholder: Claude Code 2.1.357, Codex, Antigravity
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Which browser and computer?
+      placeholder: Firefox on Windows
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Filled in for you when you come from the studio.
+      placeholder: 1.0.0

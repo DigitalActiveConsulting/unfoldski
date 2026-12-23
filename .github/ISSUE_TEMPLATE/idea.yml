@@ -1,0 +1,19 @@
+name: Suggest an idea
+description: Tell us what you were trying to do.
+body:
+  - type: textarea
+    id: trying
+    attributes:
+      label: What were you trying to do, and where did you get stuck?
+    validations:
+      required: true
+  - type: textarea
+    id: help
+    attributes:
+      label: What would have helped?
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Filled in for you when you come from the studio.
+      placeholder: 1.0.0

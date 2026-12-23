@@ -1,0 +1,8 @@
+{
+  "name": "digital-active-skills",
+  "owner": {"name": "Digital Active Consulting"},
+  "description": "Skills for AI agents.",
+  "plugins": [
+    {"name": "unfoldski", "source": "./plugins/unfoldski", "description": "See how something works now next to how it should work, agree on the change, then build it and check the result."}
+  ]
+}
