@@ -185,7 +185,7 @@ addDrawing({
 
 The studio cannot send anything. The user presses **Copy for agent** and pastes the text into the chat.
 
-1. Check that the drawing and version match. If the version is older, compare before applying.
+1. Open the referenced drawing in your local library. If it is unavailable, ask for the drawing file. The compact notes identify the chart, step, side and part when applicable. Check that the drawing and version match. If the version is older, compare before applying.
 2. Treat each note as something to check. A note on Current says the facts are wrong. A note on After asks for a change. A note belongs to what it asks for: if the change shows in another chart, draw it there and say where in the answer.
 3. Copy `drawing.js` to `versions/` before changing it.
 4. Update the drawing and raise its version. Write any answers into the matching question.
