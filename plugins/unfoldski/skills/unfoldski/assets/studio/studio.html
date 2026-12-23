@@ -144,6 +144,52 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;backg
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.12}}
 .blink{animation:blink .45s 4}
 @media (prefers-reduced-motion:reduce){.blink{animation:none;filter:drop-shadow(0 0 6px var(--accent))}}
+#screens{display:none}
+@media(max-width:960px){
+  body{height:100dvh}
+  #screens:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px 8px 8px;background:var(--page);position:sticky;top:0;z-index:5}
+  #screens button[aria-pressed=true]{background:var(--soft);border-color:var(--focus);color:var(--accent);font-weight:650}
+  #cols{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0 8px 8px;flex-basis:360px;min-height:360px}
+  #cols>.panel{grid-area:1/1}
+  #cols>.panel[inert]{opacity:0;pointer-events:none}
+  .tools button[aria-pressed]{display:none}
+  #top{flex-wrap:wrap;padding:6px 8px;gap:5px}
+  #top>button{padding-inline:7px;flex-grow:1}
+  #top #path{order:1;flex:1 0 100%;flex-wrap:wrap;white-space:normal;gap:4px}
+  #path h1,#crumbs{max-width:100%;flex-wrap:wrap}
+  #path .cut,.picks .cut,.phead h2{white-space:normal;overflow-wrap:anywhere}
+  #top:has(+ #head.off){border-bottom:0}
+  #top:has(+ #head.off) #path{box-sizing:border-box;padding-right:92px;min-height:44px}
+  #head.off{height:0;padding:0;position:relative;border-bottom:1px solid var(--line)}
+  #head.off #info-b{position:absolute;right:8px;bottom:6px}
+  #info-b{font-size:14px}
+  #head{grid-template-columns:minmax(0,1fr);padding:8px}
+  #head>section{max-height:none;overflow:visible;padding:0}
+  #list button,#detail,.dlg{overflow-wrap:anywhere}
+  #list button span{min-width:0}
+  button:not(.link),#top button,#help-b,#refresh,#theme-b,.tools button{min-height:44px;min-width:44px}
+  .phead{padding:5px 8px}
+  .panel:not(#mid) .phead h2{flex-basis:100%}
+  .panel:not(#mid) .tools{width:100%}
+  .panel:not(#mid) .tools button:last-child{margin-left:auto}
+  .tools{gap:6px}
+  #said,#tip{max-width:92vw;white-space:normal;overflow-wrap:anywhere}
+  .dlg{max-height:92dvh;overflow:auto;display:block}
+  .dlg>.body{overflow:visible}
+  .dlg>header,.dlg>footer,.dlg>.body{padding:8px 10px}
+  .dlg>header{flex-wrap:wrap;gap:6px}
+  .dlg>header h2{min-width:0}
+  .dlg>header input{order:1;flex-basis:100%}
+  .dlg :is(input,textarea,select){max-width:100%;min-width:0;font-size:16px}
+  .dlg button,.dlg .row>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  #note{inset:0!important;margin:auto!important}
+  .picks,.ideas,.sym{grid-template-columns:minmax(0,1fr);height:auto;gap:8px}
+  .picks>div{max-height:max(180px,32dvh)}
+  .crow{flex-wrap:wrap}
+  .sym .pic{justify-content:flex-start}
+  .made,.fb{white-space:normal;flex-wrap:wrap}
+  th,td{padding-right:4px}
+}
 </style>
 </head>
 <body>
@@ -159,6 +205,11 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;backg
 </div>
 <div id="head"></div>
 <div id="notices" role="status"></div>
+<nav id="screens" aria-label="Studio views" hidden>
+  <button aria-controls="pl">Current</button>
+  <button aria-controls="mid">Steps</button>
+  <button aria-controls="pr">After</button>
+</nav>
 <main id="cols">
   <section class="panel" id="pl"></section>
   <section class="panel" id="mid" aria-label="Steps"></section>
@@ -520,7 +571,7 @@ function Pane(root,side){
   P.size=()=>[P.view.clientWidth,P.view.clientHeight];
   P.shown=()=>P.view.clientWidth>0;
   P.apply=()=>{const s=P.r&&P.r.svg;if(!s)return;s.style.width=s.W*P.k+"px";s.style.height=s.H*P.k+"px";s.style.left=P.x+"px";s.style.top=P.y+"px";
-    const small=16*P.k<9;P.hint.style.visibility=small?"visible":"hidden";P.hint.textContent=S.big?"Small text. Zoom in with +":"Small text. Make it bigger"};
+    const small=16*P.k<9;P.hint.style.visibility=small?"visible":"hidden";P.hint.textContent=(S.big||mobile.matches)?"Small text. Zoom in with +":"Small text. Make it bigger"};
   P.fit=()=>{if(!P.r||!P.shown())return;const [w,H]=P.size(),s=P.r.svg;P.k=Math.min((w-20)/s.W,(H-20)/s.H,1.1);let foot=0;if(16*P.k<9){foot=22;P.k=Math.min(P.k,(H-20-foot)/s.H)} /* keeps the chart above the small text line */const read=S.big&&!S.whole&&16*P.k<11;if(read)P.k=11/16;P.x=read&&s.W*P.k>w-20?10:(w-s.W*P.k)/2;P.y=read&&s.H*P.k>H-20?10:(H-foot-s.H*P.k)/2;P.apply()};
   let d=null;
   P.view.addEventListener("pointerdown",e=>{if(e.button||e.target.closest(".err"))return;d={x:e.clientX,y:e.clientY,t:e.target,m:false};});
@@ -538,7 +589,31 @@ function zoom(P,f,cx,cy){const [w,H]=P.size();cx??=w/2;cy??=H/2;S.moved=true;f=M
 const fitAll=()=>panes().forEach(p=>p.fit());
 function toggleBig(side){ S.big=S.big===side?"":side;layout();S.moved=S.whole=false;fitAll();keepView();}
 function setBig(side){ if(S.big!==side){S.big=side;layout();S.moved=S.whole=false;fitAll();keepView()} }
+const mobile=matchMedia("(max-width:960px)");
+let screenId="pl";
+function selectScreen(id){
+  screenId=id;
+  const labels=S.view==="built"?["Agreed","Details","Built"]:["Current","Steps","After"];
+  Array.from($("screens").children).forEach((button,i)=>{
+    const target=button.getAttribute("aria-controls");
+    button.textContent=labels[i];
+    button.setAttribute("aria-pressed",String(target===id));
+    $(target).inert=mobile.matches&&target!==id;
+  });
+}
+$("screens").addEventListener("click",e=>{
+  if(e.target.matches("button"))selectScreen(e.target.getAttribute("aria-controls"));
+});
+mobile.addEventListener("change",()=>{
+  if(!L||!R||$("cols").hidden)return;
+  S.moved=false;
+  layout();
+  fitAll();
+});
 function layout(){
+  $("screens").hidden=false;
+  if(mobile.matches&&S.big){screenId="p"+S.big;S.big=""}
+  selectScreen(screenId);
   $("cols").className=S.big?"big-"+S.big:"";
   [L,R].forEach(p=>{const on=S.big===p.side;p.big.textContent=on?"Back to three columns":"Make bigger";p.big.setAttribute("aria-pressed",on)});
 }
@@ -581,6 +656,7 @@ async function show(){
   drawDetail();document.body.dataset.busy="";keepView();
 }
 function focusPart(d){
+  if(mobile.matches)selectScreen(d.r?"pr":"pl");
   for(const [P,it] of [[L,d.l],[R,d.r]]){ if(!it||!P.r||!P.shown())continue;const p=P.r.parts.find(x=>x.item===it);if(!p)continue;
     if(16*P.k<11)P.k=11/16;
     const e=p.els.find(x=>x.classList.contains("m-line"))||p.els[0],b=box(e,P.r.svg),vb=P.r.svg.viewBox.baseVal,[w,H]=P.size();
@@ -1001,7 +1077,7 @@ function openDrawing(id,v){
   paintTheme();$("theme-b").onclick=()=>{const to=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=to;store.set("unfoldski-theme",to);paintTheme();if([L,R].some(p=>p.r&&p.r.fixed))show()};
   $("refresh").onclick=refresh;
   if(!okM||!order.length){drawNotices();$("impl-b").hidden=true;$("draw-b").hidden=true;$("review-b").hidden=true;$("head").className="empty";$("built-b").disabled=true;$("built-b").title="Nothing built yet";$("cols").hidden=true;$("head").append(h("h1",null,okM?"No drawings yet":"Mermaid could not be loaded"),h("p",null,okM?"Ask your agent: $unfoldski draw ...":"mermaid.min.js is missing or damaged. Ask your agent to look at it."));document.body.dataset.busy="";return}
-  infoOff=store.get("unfoldski-info")==="off";$("draw-b").onclick=openPick;$("review-b").onclick=openReview;
+  infoOff=(store.get("unfoldski-info")??(mobile.matches?"off":"on"))==="off";$("draw-b").onclick=openPick;$("review-b").onclick=openReview;
   $("impl-b").onclick=openImpl;$("built-b").onclick=()=>setView(S.view==="built"?"plan":"built");
   let v=null;try{v=JSON.parse(store.get("unfoldski-view","sessionStorage"))}catch{}
   const want=location.hash.slice(1);const first=order.includes(want)?want:order[0],at=history.state;openDrawing(first,at&&at.d===first?at:v);
