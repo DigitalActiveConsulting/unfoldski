@@ -88,6 +88,8 @@ Everything lives in `~/temp/unfoldski/`. Put nothing anywhere else.
    - **Code:** do static code analysis. Read the code and follow it without running it. You can do this yourself. Use any tools you have to go faster or miss less, but never require a certain one, and confirm what they say in the code. Find where it starts, what it calls and who calls it, what goes in and out, and what happens when it fails. Say what you couldn't trace.
    - **How people work:** look at the real thing where you can, such as files, settings, a normal case and one exception. Ask the people who do it.
 2. **Choose how to draw it.** [The guide](references/GUIDE.md) has ideas for different kinds of people. They are free to pick, mix or ignore. Say in one line what you picked and why. The flowchart symbols in the guide are fixed. If a finished drawing would help you, open [the example](assets/library/example/drawing.js) and copy its style, never its content.
+   - **Default to drill-down navigation.** Start the first chart with a map of the entire subject in scope. Show the main parts and how they connect. Give each part with its own meaningful steps or branches a linked chart in the same drawing. Repeat as needed, including for explanation-only drawings. Keep one chart when it already tells the whole story clearly or the user requests it.
+   - Use an `own chart` box such as `H[[Check the address]]` linked to a chart named `Check the address`. Use `opens` when the labels differ. When revising a drawing, keep existing links working and connect new detail to the map.
 3. **Draw Current.** Show only what you checked. Name who or what does each step: the person, team, script or service, such as "pack.py skips large files". Show what goes in and what comes out.
 4. **Draw the change in steps.** Anyone must be able to follow how Current becomes After from the steps alone. Each step makes one change that makes sense by itself and starts from the diagram before it. The last step's diagram is After. If a step needs "and" in its title, it is probably two.
    - `why`: the problem this step solves.
@@ -95,7 +97,7 @@ Everything lives in `~/temp/unfoldski/`. Put nothing anywhere else.
    - `changes`: every part added, removed or reworded in the diagram, each with its reason.
    - `diagram`: the whole diagram after this step.
    - `check`: how someone can see that it works, with a real example.
-5. **Improve it until it is correct and easy to read.** Look at the drawn chart in the studio, not only the text. Check it against [the guide](references/GUIDE.md). Go from Current to After and back, with one normal case and one exception. The studio shows "No reason given" for any difference you left out: explain it or remove it. Redraw and look again until nothing is wrong. If you can't look at it, say so.
+5. **Improve it until it is correct and easy to read.** Look at the drawn chart in the studio, not only the text. Check it against [the guide](references/GUIDE.md). From the overview, check that every detail chart is reachable, each link opens the intended chart and Up returns to its parent. Go from Current to After and back, with one normal case and one exception. The studio shows "No reason given" for any difference you left out: explain it or remove it. Redraw and look again until nothing is wrong. If you can't look at it, say so.
 6. **List open questions.** Include only decisions that would change the work. Never answer them for the user.
 7. **Show it.** Name the drawing, chart and step to look at first.
 

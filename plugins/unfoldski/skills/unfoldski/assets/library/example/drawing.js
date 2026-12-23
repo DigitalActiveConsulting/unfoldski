@@ -68,6 +68,12 @@ addDrawing({
             "checked": "2026-12-23"
           },
           {
+            "part": "P",
+            "kind": "made up",
+            "where": "Invented for practice",
+            "checked": "2026-12-23"
+          },
+          {
             "part": "H",
             "kind": "made up",
             "where": "Invented for practice",
@@ -83,6 +89,10 @@ addDrawing({
         "stale": []
       },
       "legend": [
+        [
+          "own chart",
+          "Open the pick-up details"
+        ],
         [
           "start or end",
           "Start or end"
@@ -112,7 +122,7 @@ addDrawing({
           "What happens next"
         ]
       ],
-      "current": "flowchart TD\n A([Customer wants a cake]) --> B[/Order by phone/]\n B --> C[Baker writes the order down]\n C --> D\n subgraph L[\"Check the order until nothing is missing\"]\n  D{Is anything missing?} -->|Yes| E[Baker calls the customer]\n  E --> D\n end\n D -->|No| F[Baker bakes the cake]\n F --> G[\\Cake\\]\n G --> H([Customer has the cake])",
+      "current": "flowchart TD\n A([Customer wants a cake]) --> B[/Order by phone/]\n B --> C[Baker writes the order down]\n C --> D\n subgraph L[\"Check the order until nothing is missing\"]\n  D{Is anything missing?} -->|Yes| E[Baker calls the customer]\n  E --> D\n end\n D -->|No| F[Baker bakes the cake]\n F --> G[\\Cake\\]\n G --> P[[Pick-up]]\n P --> H([Customer has the cake])",
       "steps": [
         {
           "id": "S1",
@@ -137,7 +147,7 @@ addDrawing({
             }
           ],
           "check": "Send a test order for a lemon cake. It shows up in the saved orders.",
-          "diagram": "flowchart TD\n A([Customer wants a cake]) --> B[/Order from the web form/]\n B --> S[order.py saves the order]\n S --> D\n subgraph L[\"Check the order until nothing is missing\"]\n  D{Is anything missing?} -->|Yes| E[Baker calls the customer]\n  E --> D\n end\n D -->|No| F[Baker bakes the cake]\n F --> G[\\Cake\\]\n G --> H([Customer has the cake])"
+          "diagram": "flowchart TD\n A([Customer wants a cake]) --> B[/Order from the web form/]\n B --> S[order.py saves the order]\n S --> D\n subgraph L[\"Check the order until nothing is missing\"]\n  D{Is anything missing?} -->|Yes| E[Baker calls the customer]\n  E --> D\n end\n D -->|No| F[Baker bakes the cake]\n F --> G[\\Cake\\]\n G --> P[[Pick-up]]\n P --> H([Customer has the cake])"
         },
         {
           "id": "S2",
@@ -157,7 +167,7 @@ addDrawing({
             }
           ],
           "check": "Finish the lemon cake order. The receipt arrives and names the lemon cake.",
-          "diagram": "flowchart TD\n A([Customer wants a cake]) --> B[/Order from the web form/]\n B --> S[order.py saves the order]\n S --> D\n subgraph L[\"Check the order until nothing is missing\"]\n  D{Is anything missing?} -->|Yes| E[Baker calls the customer]\n  E --> D\n end\n D -->|No| R[\\Receipt\\]\n R --> F[Baker bakes the cake]\n F --> G[\\Cake\\]\n G --> H([Customer has the cake])"
+          "diagram": "flowchart TD\n A([Customer wants a cake]) --> B[/Order from the web form/]\n B --> S[order.py saves the order]\n S --> D\n subgraph L[\"Check the order until nothing is missing\"]\n  D{Is anything missing?} -->|Yes| E[Baker calls the customer]\n  E --> D\n end\n D -->|No| R[\\Receipt\\]\n R --> F[Baker bakes the cake]\n F --> G[\\Cake\\]\n G --> P[[Pick-up]]\n P --> H([Customer has the cake])"
         }
       ]
     },
