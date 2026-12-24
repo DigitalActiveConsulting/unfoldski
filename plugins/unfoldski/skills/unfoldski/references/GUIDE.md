@@ -30,7 +30,7 @@ Put labels with punctuation in quotes: `B["Save (draft)"]`, `D[/"Orders (today)"
 
 ## Easy to read
 
-- One chart tells one story. Give a bigger part its own chart, and show it as a box with double side walls. Give the box and the chart the same name, so the user can open one from the other.
+- Map the whole subject first. For example, an order map can show ordering, delivery and returns. Open Delivery to see address checks, dispatch and tracking. Use double side walls for each linked box and match its label to the detail chart name. Give each detail chart one story.
 - Give it a clear start and end. Run the main path in one direction.
 - Draw a loop as a frame, with a `subgraph` around the work and its question. The title says what repeats and when it stops, such as "Check and fix the order until it is complete". Never write only "Repeat until ...". Show one arrow back and one way out. Use more ways out when the outcomes really differ, and label each.
 - Feed extra inputs in from the side, where they are used. Use dashed arrows for data that moves without being the next step, and say so in the legend.

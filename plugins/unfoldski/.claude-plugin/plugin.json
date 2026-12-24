@@ -1,6 +1,6 @@
 {
   "name": "unfoldski",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "See how something works now next to how it should work, agree on the change, then build it and check the result.",
   "author": {"name": "Digital Active Consulting"},
   "license": "MIT",

@@ -16,4 +16,4 @@ body:
     attributes:
       label: Version
       description: Filled in for you when you come from the studio.
-      placeholder: 1.0.1
+      placeholder: 1.0.2
