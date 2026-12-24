@@ -132,6 +132,9 @@ code{font:12.5px ui-monospace,Consolas,monospace;background:var(--mute);border-r
 kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel);padding:0 6px;font:12.5px ui-monospace,monospace}
 /* marks inside the diagrams. Mermaid's own rules use an id, so these need !important */
 .view svg [data-part]{cursor:pointer}
+svg .row-rect-odd > path:not([fill="none"]){fill:var(--panel)!important}
+svg .row-rect-even > path:not([fill="none"]){fill:var(--frame)!important}
+svg .node:has(.row-rect-odd) .label.name text{font-weight:700}
 .m-add{--c:var(--add);--f:var(--add-bg)}.m-chg{--c:var(--chg);--f:var(--chg-bg)}.m-rem{--c:var(--rem);--f:var(--rem-bg)}
 .view .shape,.pic .shape,#example .shape{stroke-width:1.5px!important}
 #legend .shape,#legend .m-line{stroke-width:1.5px!important;vector-effect:non-scaling-stroke;stroke:var(--stroke)!important}
