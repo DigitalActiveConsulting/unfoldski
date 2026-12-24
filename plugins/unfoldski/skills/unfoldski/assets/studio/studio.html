@@ -541,7 +541,23 @@ function mark(r,item,kind,other){
   p.els.forEach(e=>{if(other&&e.tagName==="text"&&other.m.items.some(i=>i.key.includes(e.textContent.replace(/\s+/g," ").trim())))return; /* still there on the other side */
     e.classList.add("m-"+kind);
     if(e.classList.contains("m-line"))["marker-end","marker-start"].forEach(a=>{const u=/url\(["']?#(.+?)["']?\)/.exec(e.getAttribute(a)||"");if(!u)return;
-      const nid=u[1]+"-"+kind;if(!r.svg.querySelector("#"+CSS.escape(nid))){const o=r.svg.querySelector("#"+CSS.escape(u[1]));if(!o)return;const c=o.cloneNode(true);c.id=nid;c.querySelectorAll("*").forEach(s=>{s.style.setProperty("stroke",COLOR[kind],"important");if(s.getAttribute("fill")!=="none"&&!/cross/i.test(nid))s.style.setProperty("fill",COLOR[kind],"important")});o.after(c)}
+      const nid=u[1]+"-"+kind;
+      if(!r.svg.querySelector("#"+CSS.escape(nid))){
+        const o=r.svg.querySelector("#"+CSS.escape(u[1]));if(!o)return;
+        const c=o.cloneNode(true);c.id=nid;
+        const er=c.classList.contains("er");
+        if(er)c.setAttribute("markerUnits","userSpaceOnUse");
+        c.querySelectorAll("*").forEach(s=>{
+          s.style.setProperty("stroke",COLOR[kind],"important");
+          if(er){
+            s.style.setProperty("stroke-width","2","important");
+            s.style.setProperty("fill",s.localName==="circle"?"var(--panel)":"none","important");
+          }else if(s.getAttribute("fill")!=="none"&&!/cross/i.test(nid)){
+            s.style.setProperty("fill",COLOR[kind],"important");
+          }
+        });
+        o.after(c);
+      }
       e.setAttribute(a,`url(#${nid})`)})});
 }
 /* ---------- from a box to its own chart and back ---------- */
