@@ -22,7 +22,7 @@ It works for code and for any other way of working, such as handling orders or h
 4. **Approve.** Copy the Implement prompt into the chat. Nothing is built before that.
 5. **Check.** The agent builds it and shows where the result matches the drawing and where it differs.
 
-## Try a decision
+## Questions on a drawing
 
 Open **Cake orders (practice)**. Select a **?** on the drawing or open **Questions** to see every round together. Answer in any order, copy the Edit prompt and paste it into your agent chat. The agent updates the drawing and removes the questions it resolved. Refresh to see the result.
 
