@@ -10,7 +10,21 @@ addDrawing({
   "questions": [
     {
       "id": "Q1",
+      "round": 1,
+      "chart": "Order to cake",
+      "part": "B",
+      "recommendation": "Close same-day orders at noon so the baker has time to finish them.",
       "text": "How long should the web form stay open for orders on the same day?",
+      "answer": "",
+      "skipped": false
+    },
+    {
+      "id": "Q2",
+      "round": 2,
+      "chart": "Order to cake",
+      "part": "E",
+      "text": "If details are missing at the cutoff, should the baker offer next-day pickup?",
+      "recommendation": "Offer the next day on the call so the customer can choose.",
       "answer": "",
       "skipped": false
     }

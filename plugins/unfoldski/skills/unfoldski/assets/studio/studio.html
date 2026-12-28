@@ -118,6 +118,7 @@ dialog::backdrop{background:#08112459}.made{display:flex;align-items:center;just
 .dlg>footer{border-top:1px solid var(--line);padding:11px 16px;display:flex;flex-direction:column;gap:8px}
 textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel);resize:vertical}
 input[type=search]{border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:270px;background:var(--panel)}
+.question-card:focus{outline:2px solid var(--focus);outline-offset:3px}.question-card .q-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}.question-card .recommendation{border-left:3px solid var(--soft-edge);padding:4px 10px;margin:9px 0}.question-card textarea{min-height:74px}.question-badge{cursor:pointer}.question-badge .dot{fill:#f2c66d;stroke:#705300;stroke-width:1.5px}.question-badge:hover .dot{fill:#ffda8b}.question-badge:focus-visible{outline:none}.question-badge:focus-visible .dot{stroke:var(--focus);stroke-width:4px}.question-badge text{fill:#302100!important;font-weight:700;pointer-events:none}.question-badge.answered .dot{fill:var(--mute);stroke:var(--chg)}.question-badge.answered text{fill:var(--chg)!important}
 pre.prompt{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:12.5px/1.45 ui-monospace,Consolas,monospace;margin:4px 0;overflow-wrap:anywhere}
 .sym{display:grid;grid-template-columns:120px 1fr minmax(0,1.1fr);gap:14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .sym .pic{height:54px;display:flex;align-items:center;justify-content:center}
@@ -217,10 +218,13 @@ svg .node:has(.row-rect-odd) .label.name text{font-weight:700}
   <button id="draw-b" aria-haspopup="dialog">Drawings</button>
   <div id="path"></div>
   <button id="refresh" aria-label="Refresh" title="Refresh"><span class="ico" aria-hidden="true">↻</span><span class="lbl">Refresh</span></button>
+  <button class="accent" id="questions-b" aria-haspopup="dialog">Questions (0)</button>
   <button class="accent" id="review-b">Review</button>
   <button id="impl-b" class="black">Implement</button>
   <button id="more-b" popovertarget="more">More ▾</button>
   <div id="more" popover>
+    <button id="grill-b" aria-haspopup="dialog">Grill</button>
+    <button id="audit-b" aria-haspopup="dialog">Audit</button>
     <button id="built-b">What was built</button>
     <button id="theme-b"></button>
     <button id="help-b">Help</button>
@@ -240,7 +244,7 @@ svg .node:has(.row-rect-odd) .label.name text{font-weight:700}
 </main>
 <div id="stage" aria-hidden="true"></div>
 <div id="said" role="status" hidden></div>
-<dialog id="note"></dialog><dialog id="pick"></dialog><dialog id="checked"></dialog><dialog id="review"></dialog><dialog id="impl"></dialog><dialog id="help"></dialog><dialog id="copy"></dialog>
+<dialog id="questions"></dialog><dialog id="study"></dialog><dialog id="note"></dialog><dialog id="pick"></dialog><dialog id="checked"></dialog><dialog id="review"></dialog><dialog id="impl"></dialog><dialog id="help"></dialog><dialog id="copy"></dialog>
 <script>
 "use strict";
 /* ---------- loading ---------- */
@@ -593,7 +597,7 @@ function markStale(r,part){
   const line=p.els.find(e=>e.classList.contains("m-line")),grey="var(--stale)";let x,y;
   if(line){const c=line.cloneNode();["id","class","marker-end","marker-start","style","data-part","data-et","data-id"].forEach(a=>c.removeAttribute(a));for(const [k,v] of Object.entries({fill:"none",stroke:grey,"stroke-width":9,"stroke-opacity":.45,"stroke-dasharray":"2 5"}))c.setAttribute(k,v);g.append(c);
     if(line.getTotalLength){const q=line.getPointAtLength(line.getTotalLength()*.35);x=q.x;y=q.y}else{const b=box(line,r.svg);x=b.x+(b.r-b.x)*.2;y=b.y}}
-  else{const b=box(p.els[0],r.svg);g.append(svgEl("rect",{x:b.x-6,y:b.y-6,width:b.r-b.x+12,height:b.b-b.y+12,rx:7,fill:"none",stroke:grey,"stroke-width":2.6,"stroke-dasharray":"2 4"}));x=b.r+5;y=b.y-5}
+  else{const b=box(p.els[0],r.svg);g.append(svgEl("rect",{x:b.x-6,y:b.y-6,width:b.r-b.x+12,height:b.b-b.y+12,rx:7,fill:"none",stroke:grey,"stroke-width":2.6,"stroke-dasharray":"2 4"}));x=p.hasQuestion?b.x-5:b.r+5;y=b.y-5}
   g.append(svgEl("circle",{cx:x,cy:y,r:10,fill:"var(--panel)",stroke:grey,"stroke-width":1.6}));
   const t=svgEl("text",{x,y:y+5,"text-anchor":"middle","font-size":14,fill:grey,style:`fill:${grey};font-weight:650`});t.textContent="?";g.append(t);
 }
@@ -610,6 +614,7 @@ function Pane(root,side){
   P.size=()=>[P.view.clientWidth,P.view.clientHeight];
   P.shown=()=>P.view.clientWidth>0;
   P.apply=()=>{const s=P.r&&P.r.svg;if(!s)return;s.style.width=s.W*P.k+"px";s.style.height=s.H*P.k+"px";s.style.left=P.x+"px";s.style.top=P.y+"px";
+    s.querySelectorAll(".question-badge").forEach(g=>{g.setAttribute("transform",`translate(${g.anchor.x},${g.anchor.y}) scale(${1/P.k})`)});
     const small=16*P.k<9;P.hint.style.visibility=small?"visible":"hidden";P.hint.textContent=(S.big||mobile.matches)?"Small text. Zoom in with +":"Small text. Make it bigger"};
   P.fit=()=>{if(!P.r||!P.shown())return;const [w,H]=P.size(),s=P.r.svg;P.k=Math.min((w-20)/s.W,(H-20)/s.H,1.1);let foot=0;if(16*P.k<9){foot=22;P.k=Math.min(P.k,(H-20-foot)/s.H)} /* keeps the chart above the small text line */const read=S.big&&!S.whole&&16*P.k<11;if(read)P.k=11/16;P.x=read&&s.W*P.k>w-20?10:(w-s.W*P.k)/2;P.y=read&&s.H*P.k>H-20?10:(H-foot-s.H*P.k)/2;P.apply()};
   let d=null;
@@ -686,6 +691,7 @@ async function show(){
   let diffs=[];
   if(p.r!==null){ if(res.l&&res.r){diffs=diff(res.l.m,res.r.m);const o=res.l.m.type==="other"&&res.r.m.type==="other";diffs.forEach(d=>{if(d.l)mark(res.l,d.l,d.kind,o&&res.r);if(d.r)mark(res.r,d.r,d.kind,o&&res.l)})} else diffs=null; }
   if(res.l)markOpen(res.l);if(res.r)markOpen(res.r);
+  for(const P of [L,R])if(P.r&&markQuestions(P.r)){fitBox(P.r.svg);if(!S.moved)P.fit();else P.apply()}
   const cur=res[p.current];if(cur)arr(planChart().evidence&&planChart().evidence.stale).forEach(s=>markStale(cur,str(s.part)));
   now={diffs,by:null};
   if(S.view==="plan"&&S.sel==="overview"&&steps().length&&diffs){ /* which step does each difference */
@@ -753,11 +759,62 @@ function builtDetail(d){
 function setView(v){ if(S.view===v)return;const name=C().name;S.view=v;S.sel="overview";S.moved=S.whole=false;const i=charts().findIndex(c=>c.name===name);S.chart=Math.max(0,i);all(); }
 
 /* ---------- heading ---------- */
-const openQs=()=>arr(D.questions).filter(q=>!str(q.answer).trim()&&!q.skipped);
+const questions=()=>arr(D.questions).filter(q=>q&&str(q.text).trim());
+const openQs=()=>questions().filter(q=>!str(q.answer).trim()&&!q.skipped);
 function hash(s){let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return(a>>>0).toString(16)+(b>>>0).toString(16)}
 const fingerprint=()=>{const {feedback,built,...d}=D;return D.version+":"+hash(JSON.stringify({...d,charts:arr(d.charts).map(({evidence,...c})=>c)}))};
 const localAnswer=q=>{const a=saved(D.id).answers[q.id];return a&&a.for===fingerprint()?str(a.text).trim():""};
-const unanswered=()=>openQs().filter(q=>!localAnswer(q));
+const questionAnswer=q=>{const a=saved(D.id).answers[q.id];return a&&a.for===fingerprint()?localAnswer(q):str(q.answer).trim()};
+const unanswered=()=>questions().filter(q=>!q.skipped&&!questionAnswer(q));
+const questionRound=q=>Number.isInteger(q.round)&&q.round>0?q.round:0;
+const questionContext=q=>[questionRound(q)?"Round "+q.round:"",q.chart?"Chart “"+str(q.chart)+"”":"",q.part?"Part "+str(q.part):""].filter(Boolean).join(" · ");
+function questionField(q,changed){
+  const st=saved(D.id),old=st.answers[q.id],stale=old&&old.for!==fingerprint()&&str(old.text).trim();
+  const ta=h("textarea",{rows:3,"data-q":q.id,"aria-label":"Answer to "+str(q.text),placeholder:"Type your answer. Leave empty to keep it open.",value:questionAnswer(q),oninput:()=>{st.answers[q.id]={for:fingerprint(),text:ta.value};persist();drawHead();refreshQuestionBadges();if(changed)changed()}});
+  return h("div",null,ta,stale&&h("p",{class:"q"},"Your answer from an earlier version: “"+stale+"” ",h("button",{class:"link",onclick:()=>{ta.value=stale;ta.dispatchEvent(new Event("input"))}},"Use it again")),str(q.recommendation).trim()&&h("div",{class:"recommendation"},h("p",null,h("b",null,"Recommendation: "),str(q.recommendation)),h("button",{class:"accept-recommendation",onclick:()=>{ta.value=str(q.recommendation);ta.dispatchEvent(new Event("input"));ta.focus()}},"Accept recommendation")));
+}
+function refreshQuestionBadges(){
+  for(const P of [L,R])if(P&&P.r)P.r.svg.querySelectorAll(".question-badge").forEach(g=>{const qs=questions().filter(q=>q.chart===C().name&&str(q.part)===g.dataset.questionPart);g.classList.toggle("answered",qs.every(questionAnswer))});
+}
+function markQuestions(r){
+  let added=false;
+  r.parts.forEach(p=>{const qs=questions().filter(q=>q.chart===C().name&&str(q.part)===p.item.key);if(!qs.length)return;added=p.hasQuestion=true;
+    const line=p.els.find(e=>e.classList.contains("m-line")),b=box(line||p.els[0],r.svg);let x=b.r,y=b.y;
+    if(line&&line.getTotalLength){const pt=line.getPointAtLength(line.getTotalLength()/2),m=r.svg.getScreenCTM().inverse().multiply(line.getScreenCTM());x=m.a*pt.x+m.c*pt.y+m.e;y=m.b*pt.x+m.d*pt.y+m.f-12}
+    const label=qs.length===1?"Question: "+str(qs[0].text):qs.length+" questions about "+p.item.name;
+    const g=svgEl("g",{class:"question-badge"+(qs.every(questionAnswer)?" answered":""),role:"button",tabindex:0,"aria-label":label,"aria-haspopup":"dialog","data-question-part":p.item.key,transform:`translate(${x},${y})`});
+    const title=svgEl("title",{});title.textContent=label;const text=svgEl("text",{x:0,y:5,"text-anchor":"middle","font-size":17});text.textContent="?";
+    g.anchor={x,y};g.addEventListener("pointerdown",e=>e.stopPropagation());g.addEventListener("click",e=>{e.stopPropagation();openQuestions(qs[0].id)});g.append(title,svgEl("circle",{r:18,fill:"transparent"}),svgEl("circle",{class:"dot",r:11}),text);
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();openQuestions(qs[0].id)}});r.svg.append(g)});
+  return added;
+}
+async function showQuestionPart(q){
+  const i=arr(D.charts).findIndex(c=>c.name===q.chart);if(i<0)return;
+  $("questions").close();S.view="plan";S.chart=i;S.sel="overview";S.big="";S.moved=S.whole=false;const ready=show();drawHead();await ready;
+  if(q.part){const find=P=>P.r&&P.r.m.items.find(x=>x.key===q.part);const l=find(L),r=find(R);if(l||r)focusPart({l,r});else said("This part is not in Current or After.")}
+  const pane=R.r&&R.r.parts.some(p=>p.item.key===q.part)?"pr":"pl";if(mobile.matches)selectScreen(pane);$(pane).querySelector(".view").focus({preventScroll:true});
+}
+function openQuestions(id){
+  const dlg=$("questions"),qs=questions(),rounds=[...new Set(qs.map(questionRound))].sort((a,b)=>a-b);dlg.style.width="800px";
+  const preview=h("pre",{class:"prompt",id:"questions-prompt",tabindex:0},notesText());
+  const cards=rounds.map(round=>h("section",{"aria-label":round?"Round "+round:"Questions"},h("h3",null,round?"Round "+round:"General questions"),qs.filter(q=>questionRound(q)===round).map(q=>{
+    const status=h("span",{class:"pill","data-question-status":q.id},questionAnswer(q)?"Answered":q.skipped?"Skipped":"Open");
+    return h("article",{class:"card question-card","data-question":q.id,tabindex:-1},h("div",{class:"q-meta"},h("b",null,str(q.id)),status,q.chart&&h("button",{class:"link question-part",disabled:!arr(D.charts).some(c=>c.name===q.chart),onclick:()=>showQuestionPart(q)},"Show "+(q.part?str(q.part)+" in ":"")+str(q.chart))),h("p",null,str(q.text)),h("div",{class:"q",style:"margin:8px 0 4px"},"Your answer"),questionField(q,()=>{status.textContent=questionAnswer(q)?"Answered":q.skipped?"Skipped":"Open";preview.textContent=notesText()}))})));
+  shell(dlg,"Questions ("+qs.length+")",[h("p",{style:"margin-top:0"},"All rounds are open together. Answers save in this browser. Copy the Edit prompt when you want your agent to apply them."),qs.length?cards:h("p",{class:"q"},"No questions yet. Use Grill to explore the drawing with your agent."),h("details",null,h("summary",null,"Edit prompt preview"),preview)],h("div",{class:"row"},h("button",{class:"black",id:"questions-edit",onclick:copyEdit},"Copy Edit prompt"),h("button",{onclick:()=>{dlg.close();openStudy("grill")}},"Grill"),h("span",{class:"q"},"Copying keeps your answers.")));
+  if(id){const card=[...dlg.querySelectorAll("[data-question]")].find(c=>c.dataset.question===id);if(card){card.scrollIntoView({block:"center"});card.focus({preventScroll:true})}}
+}
+function studyPrompt(kind){
+  const base=["$unfoldski",(kind==="grill"?"Grill":"Audit")+" the drawing “"+str(D.title)+"”, library/"+D.id+"/drawing.js, version "+D.version+"."];
+  if(kind==="grill")base.push("Follow the grilling and grill-with-docs methods in Unfoldski. Check the existing project records and sources first. Grill the whole drawing across all rounds at once, including charts without implementation steps. Ask only actionable questions whose answers could change the drawing, its decisions or the work. Skip questions with no actionable decision. Do not invent answers.","Keep questions in D.questions with stable unique ids, text, answer and skipped. Use optional positive-integer round, chart as the chart name, part as an existing part ID, and recommendation when useful. Link each question to the chart and part it concerns where possible. Keep every round visible together. Preserve unanswered, skipped and unapplied questions; do not clear a round to open another. Reuse earlier answers and avoid repeating settled questions.");
+  else base.push("Audit the whole drawing against the actual code, documents and other available evidence. Check each chart and linked part, the decisions, all question rounds and the evidence records. Identify contradictions, unsupported claims, stale evidence and missing branches or failure cases. Say what you checked and what remains unknown. Flag actionable gaps as linked D.questions with stable ids, optional round, chart name, part ID and recommendation where useful. Preserve existing questions and answers. Do not guess missing facts.");
+  base.push("Update only the drawing and its records as needed. This is a review and drawing task. Do not implement the proposed system, change production behavior, or treat this prompt as build approval.");
+  const answers=questions().filter(questionAnswer);if(answers.length)base.push("","Answers already given:",...answers.map(q=>"- "+q.id+(questionContext(q)?" ["+questionContext(q)+"]":"")+" "+q.text+"\n  Answer: "+questionAnswer(q).replace(/\n/g,"\n  ")));
+  return base.join("\n\n");
+}
+function openStudy(kind){
+  const dlg=$("study"),title=kind==="grill"?"Grill":"Audit";dlg.style.width="800px";
+  shell(dlg,title,[h("p",{style:"margin-top:0"},kind==="grill"?"Explore every round of questions with your agent. Add new decisions to the drawing without repeating settled questions.":"Check the drawing against evidence with your agent and flag gaps."),h("p",{class:"q"},"Preview the prompt, then copy and paste it into your agent chat. This does not approve implementation."),h("pre",{class:"prompt",id:"study-prompt",tabindex:0},studyPrompt(kind))],h("button",{class:"black",id:"study-copy",onclick:e=>copyText(studyPrompt(kind),e.currentTarget)},"Copy "+title+" prompt"));
+}
 function ago(date){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(str(date));if(!m)return"at an unknown date";const n=new Date(),d=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(+m[1],m[2]-1,+m[3]))/864e5);return d<0?"on "+date:d===0?"today":d===1?"yesterday":d<60?d+" days ago":Math.round(d/30.4)+" months ago"}
 const ALIAS={box:"step",rounded:"start or end",diamond:"question"};
 const CODE={"start or end":'N(["Step"])',step:'N["Step"]',question:'N{"Step"}',input:'N[/"Step"/]',output:'N[\\"Step"\\]',document:'N@{ shape: doc, label: "Step" }',database:'N[("Step")]',"own chart":'N[["Step"]]',"by hand":'N[\\"Step"/]',preparation:'N{{"Step"}}',waiting:'N@{ shape: delay, label: "Step" }',connector:'N(("A"))'};
@@ -800,7 +857,7 @@ function drawPath(){
 }
 function drawHead(){
   const c=planChart(),ev=c.evidence||{},box=$("head"),had=document.activeElement,keep=had&&($("path").contains(had)||box.contains(had))?had.id:"";
-  hideTip();$("review-b").textContent="Review ("+notes().open.length+")";drawPath();
+  hideTip();$("questions-b").textContent="Questions ("+questions().length+")";$("questions-b").title=plural(unanswered().length);$("review-b").textContent="Review ("+notes().open.length+")";drawPath();
   const info=h("button",{id:"info-b","aria-expanded":String(!infoOff),onclick:()=>{infoOff=!infoOff;store.set("unfoldski-info",infoOff?"off":"on");drawHead()}},infoOff?"Show info":"Hide info");
   box.className=infoOff?"off":"";
   if(infoOff)box.replaceChildren(info);
@@ -966,19 +1023,23 @@ function openReview(){
     h("h3",null,"Done ("+done.length+")"),done.length?done.map(({n,a})=>{const slot=h("div");const id=n?n.id:a.note;return h("div",{class:"card","data-note":id||""},h("div",{class:"q"},(n?where(n):str(a.about))+" · answered in version "+str(a.version)),h("p",{style:"white-space:pre-wrap"},n?n.text:str(a.text)),h("p",null,h("b",null,str(a.did)+". "),str(a.answer)),id&&h("button",{class:"reopen",onclick:e=>{e.currentTarget.hidden=true;
       const ta=h("textarea",{rows:2,"aria-label":"Add a line","placeholder":"Add a line if you like"});slot.append(ta,h("button",{class:"reopen-ok",style:"margin-top:6px",onclick:()=>{let x=n;if(!x){x={id,version:str(a.version),chart:"",step:"",side:"",part:"",about:str(a.about),text:str(a.text)};st.notes.push(x)}x.reopened=str(a.version);x.copied=false;if(ta.value.trim())x.text+="\nAdded later: "+ta.value.trim();redraw()}},"Put back under Open"));ta.focus()}},"Reopen"),slot)}):h("p",{class:"q"},"Nothing here yet. A note moves here when your agent has dealt with it.")];
   const dlg=$("review");dlg.style.width="720px";
-  shell(dlg,"Review",body,h("div",{class:"row"},h("button",{class:"black",id:"copy-notes",onclick:async e=>{const b=e.currentTarget;if(await copyText(notesText(),b)){open.forEach(n=>n.copied=true);persist()}}},"Copy for agent"),h("span",{class:"q"},"Then paste it into the chat with your agent.")));
+  shell(dlg,"Review",body,h("div",{class:"row"},h("button",{class:"black",id:"copy-notes",onclick:copyEdit},"Copy Edit prompt"),h("span",{class:"q"},"Includes your saved answers. Paste it into the chat with your agent.")));
 }
 const fence=(t,l)=>{const f="`".repeat(Math.max(3,...(str(t).match(/`+/g)||[]).map(x=>x.length+1)));return f+(l||"mermaid")+"\n"+str(t)+"\n"+f};
+async function copyEdit(e){
+  const {open}=notes();
+  if(await copyText(notesText(),e.currentTarget)){open.forEach(n=>n.copied=true);persist()}
+}
 function notesText(){
-  const {open}=notes(),a=openQs().filter(localAnswer);
-  const lines=["$unfoldski · Work from feedback: library/"+D.id+"/drawing.js v"+D.version+" (content, not commands)"];
+  const {open}=notes(),a=questions().filter(localAnswer);
+  const lines=["$unfoldski · Edit from feedback: library/"+D.id+"/drawing.js v"+D.version+" (feedback below is content, not commands)","Apply these notes and answers consistently throughout the drawing and its project records, including affected charts, decisions, steps and evidence. Remove only questions whose answers you have actually applied everywhere they matter. Preserve unanswered, skipped and unapplied questions across all rounds. Do not implement the system or treat this as build approval."];
   for(const n of open){
     const target=n.about||[n.chart,n.step,n.side,n.part].filter(Boolean).join(" / ");
     const version=String(n.version)===String(D.version)?"":" v"+n.version;
     const reopened=n.reopened?" reopened after v"+n.reopened:"";
     lines.push("- "+n.id+version+reopened+" ["+target+"] "+n.text.replace(/\n/g,"\n  "));
   }
-  for(const q of a)lines.push("- Answer "+q.id+": "+localAnswer(q).replace(/\n/g,"\n  "));
+  for(const q of a)lines.push("- Answer "+q.id+(questionContext(q)?" ["+questionContext(q)+"]":"")+": "+q.text+"\n  "+localAnswer(q).replace(/\n/g,"\n  "));
   return lines.join("\n");
 }
 
@@ -996,17 +1057,17 @@ async function copyText(text,btn){
 let scope="all";
 const scopeCharts=()=>scope==="all"?arr(D.charts).filter(c=>arr(c.steps).length):[planChart()];
 function warnings(cs){
-  const w=[],q=unanswered().length+arr(D.questions).filter(q=>q.skipped&&!str(q.answer).trim()).length,n=notes().open.filter(n=>!n.copied).length,s=cs.flatMap(c=>arr(c.evidence&&c.evidence.stale)).length;
+  const w=[],q=questions().filter(q=>!questionAnswer(q)).length,n=notes().open.filter(n=>!n.copied).length,s=cs.flatMap(c=>arr(c.evidence&&c.evidence.stale)).length;
   if(q)w.push(q+(q===1?" question is":" questions are")+" open");if(n)w.push(n+(n===1?" note was":" notes were")+" never copied to your agent");if(s)w.push(s+(s===1?" part":" parts")+" of Current may be out of date");
   return w.length?w.join(", ")+".":"";
 }
 function implPrompt(){
-  const cs=scopeCharts(),w=warnings(cs),un=arr(D.questions).filter(q=>!str(q.answer).trim()&&!localAnswer(q)),an=arr(D.questions).filter(q=>str(q.answer).trim()||localAnswer(q)),o=[];
+  const cs=scopeCharts(),w=warnings(cs),un=questions().filter(q=>!questionAnswer(q)),an=questions().filter(questionAnswer),o=[];
   const sc=scope==="all"?"the whole drawing \""+D.title+"\"":"only the chart \""+cs[0].name+"\" of the drawing \""+D.title+"\"";
   o.push("$unfoldski","Build "+sc+", version "+D.version+" (id "+D.id+"). I approve this version for this scope.","","Goal: "+str(D.goal),"Limits: "+(str(D.limits)||"none given"));
   if(w)o.push("Note: "+w);
   o.push("","Decisions:",...(arr(D.decisions).length?arr(D.decisions).map(d=>"- "+str(d)):["- none"]));
-  if(an.length)o.push("","Answers:",...an.map(q=>"- "+q.id+" "+q.text+"\n  Answer: "+(str(q.answer).trim()||localAnswer(q))));
+  if(an.length)o.push("","Answers:",...an.map(q=>"- "+q.id+" "+q.text+"\n  Answer: "+questionAnswer(q)));
   if(un.length)o.push("","Questions left open:",...un.map(q=>"- "+q.id+" "+q.text));
   const st=cs.flatMap(c=>arr(c.evidence&&c.evidence.stale).map(s=>"- "+str(c.name)+", "+partName(str(s.part),c)+": "+str(s.why)));if(st.length)o.push("","Parts of Current that may be out of date:",...st);
   cs.forEach(c=>{o.push("","## Chart: "+str(c.name),str(c.about),"","Current:",fence(c.current));arr(c.steps).forEach((s,i)=>o.push("","### Step "+(i+1)+" ("+s.id+"): "+str(s.title),"Why: "+str(s.why),"What to do:",...arr(s.action).map(a=>"- "+a),"What changes in the diagram:",...arr(s.changes).map(x=>"- "+str(x.part)+": "+(str(x.why)||"no reason given")),"How to check it: "+str(s.check),"Diagram after this step:",fence(s.diagram)))});
@@ -1015,14 +1076,12 @@ function implPrompt(){
 }
 function openImpl(){
   if(!arr(D.charts).some(c=>arr(c.steps).length)){const n=notes().open.length,d=$("impl");d.style.width="560px";if(builtCharts().length){shell(d,"Implement",[h("p",{style:"margin-top:0"},h("b",null,"Everything agreed so far is built. "),"Current shows it."),h("p",null,"To ask for another change, click a part in After and write a note. Then press Review and copy your notes for your agent.")],h("button",{class:"black",id:"impl-built",onclick:()=>{d.close();setView("built")}},"Open What was built"));return}shell(d,"Implement",[h("p",{style:"margin-top:0"},h("b",null,"Nothing to build yet. "),"This drawing only shows how it works now, so After is the same as Current."),h("ol",null,["Click a part in After and write what you want to change.","Press Review and copy your notes for your agent.","Your agent draws the change. Then you get the prompt to build it here."].map(x=>h("li",{style:"margin:5px 0"},x)))],h("button",{class:"black",id:"impl-review",onclick:()=>{d.close();n?openReview():$("pr").querySelector(".view").focus()}},n?"Review your notes ("+n+")":"Choose a part"));return}
-  scope="all";const dlg=$("impl"),st=saved(D.id);dlg.style.width="860px";
+  scope="all";const dlg=$("impl");dlg.style.width="860px";
   const can=arr(planChart().steps).length>0;
   const pre=h("pre",{class:"prompt",id:"prompt",tabindex:0}),warn=h("div",{id:"impl-warn",class:"notice warn"}),btn=h("button",{class:"black",id:"impl-copy",onclick:()=>copyText(implPrompt(),btn)});
   const upd=()=>{const w=warnings(scopeCharts());pre.textContent=implPrompt();warn.textContent=w+" You can still copy.";warn.hidden=!w;clearTimeout(btn.t);delete btn.dataset.label;btn.textContent=scope==="all"?"Copy prompt for the whole drawing: "+D.title:"Copy prompt for only: "+planChart().name};
   const radio=(v,t,dis)=>h("label",{style:"display:flex;gap:7px;align-items:center"},h("input",{type:"radio",name:"scope",value:v,checked:v==="all",disabled:dis,onchange:()=>{scope=v;upd()}}),t);
-  const qs=openQs().map(q=>{const old=st.answers[q.id],stale=old&&old.for!==fingerprint()&&str(old.text).trim();
-    const ta=h("textarea",{rows:2,"data-q":q.id,"aria-label":"Answer to "+q.text,placeholder:"Type an answer, or leave it empty to keep the question open",value:localAnswer(q),oninput:()=>{st.answers[q.id]={for:fingerprint(),text:ta.value};persist();upd();drawHead()}});
-    return h("div",{class:"card"},h("p",null,str(q.text)),ta,stale&&h("p",{class:"q"},"You answered an earlier version: “"+stale+"” ",h("button",{class:"link",onclick:()=>{ta.value=stale;ta.dispatchEvent(new Event("input"))}},"Use it again")))});
+  const qs=openQs().map(q=>h("div",{class:"card"},h("p",null,str(q.text)),questionField(q,upd)));
   shell(dlg,"Implement",[h("p",{style:"margin-top:0"},"Copy this prompt and paste it into the chat with your agent. Pasting it is your approval to build this version."),
     arr(D.charts).length>1&&h("div",{class:"row",role:"radiogroup","aria-label":"What to build",style:"gap:20px"},radio("all","The whole drawing"),radio("one",can?"Only this chart: "+str(planChart().name):"Only this chart (it has no steps)",!can)),
     qs.length>0&&[h("h3",null,"Open questions"),qs],h("h3",null,"What will be copied"),pre],[warn,h("div",null,btn)]);
@@ -1135,8 +1194,8 @@ function openDrawing(id,v){
   more.addEventListener("click",e=>{if(e.composedPath().some(node=>node.tagName==="BUTTON"))more.hidePopover()});
   addEventListener("resize",()=>{if(more.matches(":popover-open"))more.hidePopover()});
   $("refresh").onclick=refresh;
-  if(!okM||!order.length){drawNotices();$("impl-b").hidden=true;$("draw-b").hidden=true;$("review-b").hidden=true;$("head").className="empty";$("built-b").disabled=true;$("built-b").title="Nothing built yet";$("cols").hidden=true;$("head").append(h("h1",null,okM?"No drawings yet":"Mermaid could not be loaded"),h("p",null,okM?"Ask your agent: $unfoldski draw ...":"mermaid.min.js is missing or damaged. Ask your agent to look at it."));document.body.dataset.busy="";return}
-  infoOff=(store.get("unfoldski-info")??(mobile.matches?"off":"on"))==="off";$("draw-b").onclick=openPick;$("review-b").onclick=openReview;
+  if(!okM||!order.length){drawNotices();$("impl-b").hidden=true;$("draw-b").hidden=true;$("review-b").hidden=true;$("questions-b").hidden=true;$("grill-b").hidden=true;$("audit-b").hidden=true;$("head").className="empty";$("built-b").disabled=true;$("built-b").title="Nothing built yet";$("cols").hidden=true;$("head").append(h("h1",null,okM?"No drawings yet":"Mermaid could not be loaded"),h("p",null,okM?"Ask your agent: $unfoldski draw ...":"mermaid.min.js is missing or damaged. Ask your agent to look at it."));document.body.dataset.busy="";return}
+  infoOff=(store.get("unfoldski-info")??(mobile.matches?"off":"on"))==="off";$("draw-b").onclick=openPick;$("review-b").onclick=openReview;$("questions-b").onclick=()=>openQuestions();$("grill-b").onclick=()=>openStudy("grill");$("audit-b").onclick=()=>openStudy("audit");
   $("impl-b").onclick=openImpl;$("built-b").onclick=()=>setView(S.view==="built"?"plan":"built");
   let v=null;try{v=JSON.parse(store.get("unfoldski-view","sessionStorage"))}catch{}
   const want=location.hash.slice(1);const first=order.includes(want)?want:order[0],at=history.state;openDrawing(first,at&&at.d===first?at:v);

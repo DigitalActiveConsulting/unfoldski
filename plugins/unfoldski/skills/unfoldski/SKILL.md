@@ -31,7 +31,11 @@ Do this every time, whatever the user asked:
 |---|---|
 | Nothing in particular, or `open` | Give them the studio's path or link and list what is in the library |
 | Something drawn | Look in the library. Open the drawing that covers the subject, or start a new one. Then [make the drawing](#make-a-drawing) |
+| Grill or grill-with-docs | [Find decisions on the drawing](#grill-a-drawing) |
+| Audit | [Audit the drawing](#audit-a-drawing) |
+| Edit prompt or answers | [Work from feedback](#work-from-feedback) |
 | `check` | [Check a drawing](#check-a-drawing) |
+| A link to open Studio on another device | [Private preview](#private-preview) |
 | `update` | [Update](#update) |
 | `clean` | List the drawings in the library with their sizes and ask which to delete. Never offer to delete the studio here |
 | This skill to work differently | [Change how the skill works](#change-how-the-skill-works) |
@@ -60,6 +64,20 @@ The user updates the skill, and then their studio gets the new page. The user's 
 5. Open every drawing. If one fails, put `studio-old/` back and tell the user. If all work, ask before you delete `studio-old/`.
 
 Notes live in the user's browser. If they have open notes, ask them to copy those first.
+
+## Private preview
+
+Keep the offline page available. When the user requests a link or has already chosen private previews, serve just the requested drawing. Default to **24 hours from launch**, including idle time. Honor a different requested lifetime and any shorter access limit. Never publish or tunnel it publicly.
+
+1. Reuse the same private address and port for this drawing. Check an existing link before starting a process. Keep a working preview running during edits. Do not silently shorten or renew its lifetime on refresh. If a link expired and the user wants it again, start another 24-hour session at the same address when available.
+2. On a host with Python 3 and Tailscale, run [preview.py](scripts/preview.py) from this skill under a persistent user service. For example, on Linux with a free port and the practice drawing, run the following from the skill folder.
+
+   ```sh
+   systemd-run --user --collect --unit=unfoldski-example --property=RuntimeMaxSec=24h python3 -I "$PWD/scripts/preview.py" example --port 19751
+   ```
+
+3. Use a distinct port per drawing. The helper serves the host and same-account Tailscale device addresses known at launch. Check that audience before starting. If it is unsuitable, keep the page local. Never replace another service. The helper stops after 86400 seconds by default. For a different lifetime, match `--seconds` to the service limit.
+4. Verify the page and drawing on the private URL, check the service lifetime and report the link and expiry in local time. Recheck the live view after updates. Refresh reads the saved drawing. Browser notes and answers stay with that browser and address. To stop the example early, run `systemctl --user stop unfoldski-example`.
 
 ## Where files go
 
@@ -98,7 +116,7 @@ Everything lives in `~/temp/unfoldski/`. Put nothing anywhere else.
    - `diagram`: the whole diagram after this step.
    - `check`: how someone can see that it works, with a real example.
 5. **Improve it until it is correct and easy to read.** Look at the drawn chart in the studio, not only the text. Check it against [the guide](references/GUIDE.md). From the overview, check that every detail chart is reachable, each link opens the intended chart and Up returns to its parent. Go from Current to After and back, with one normal case and one exception. The studio shows "No reason given" for any difference you left out: explain it or remove it. Redraw and look again until nothing is wrong. If you can't look at it, say so.
-6. **List open questions.** Include only decisions that would change the work. Never answer them for the user.
+6. **List open questions.** Include only decisions that would change the work. [Link them to the drawing](#grill-a-drawing). Never answer them for the user.
 7. **Show it.** Name the drawing, chart and step to look at first.
 
 If the user only wants something explained, draw it without steps and explain it with a short example. The studio then shows the same chart as Current and After, so they can still ask for a change by leaving a note on After. If a drawing of it exists, use that one.
@@ -136,7 +154,7 @@ addDrawing({
   "goal": "Offer another room when two bookings clash.",
   "limits": "Only the owner confirms a booking.",
   "decisions": ["The coordinator keeps using the shared calendar."],
-  "questions": [{"id": "Q1", "text": "Does a request already hold the room?", "answer": "", "skipped": false}],
+  "questions": [{"id": "Q1", "chart": "Request to decision", "part": "A", "round": 1, "text": "Should a request hold the room?", "recommendation": "Hold it until the coordinator responds.", "answer": "", "skipped": false}],
   "charts": [{
     "name": "Request to decision",
     "about": "What happens after someone asks for a room.",
@@ -183,14 +201,35 @@ addDrawing({
 - `built` is `null` until something is built. See [Build and check](#build-and-check).
 - Leave out passwords, keys and personal details.
 
+## Grill a drawing
+
+Use the grilling and grill-with-docs methods below even when the separate skills are unavailable. In Studio, present all rounds together. The drawing is the interview. Do not wait between rounds or repeat its questions in chat.
+
+1. Match the drawing ID and version. Read the charts, decisions, prior feedback and relevant project records. Check facts yourself within the permitted scope. Identify decisions that change the outcome, including exceptions and tradeoffs. Respect earlier answers.
+2. Map which decisions depend on others. Put independent questions in round 1 and follow-ups in later rounds. State the condition in the question, for example “If we hold a room, should the hold expire after 15 minutes?” Never assume the earlier answer. Let the user answer in any order.
+3. Add each decision once to `questions`. Give it a stable, unique ID, a positive integer `round`, plain `text` and a concrete `recommendation` with a reason. Phrase it so yes accepts the recommendation. Use the exact chart name in `chart` and the affected `part` as defined above. Omit the part for chart-wide decisions and both fields for drawing-wide ones. The marker is an annotation, separate from a decision diamond in the process.
+4. Save the previous version before editing. Keep outstanding questions and IDs, including deferred ones. Never reuse a retired ID. On a repeat Grill, add only new decisions. If nothing changed, leave the version alone. Otherwise raise the version and verify the links. Ask the user to refresh, open Questions and copy their Edit prompt. Offer another Grill after an edit when useful.
+
+## Audit a drawing
+
+Compare Current with permitted evidence, trace the proposed steps against decisions and limits, and check links between charts. Report discrepancies with the affected part and source. Mark what you could not verify. Keep factual findings separate from decisions for the user. Respect a read-only request. Ask before changing anything outside the requested scope. Neither Audit nor Grill approves a build.
+
+## Apply answers
+
+Match each answer by drawing, version and question ID. Check conditions and conflicts together before editing. If an answer is ambiguous, stale or conflicts with another decision, keep the question and explain what still needs deciding. Never infer approval from a blank answer or an unselected recommendation.
+
+Apply agreed answers across all affected charts, steps, checks, limits and decisions in the same revision. Keep Current grounded in evidence. Record the settled rule in the drawing, including why it matters. Follow project conventions for related documentation within scope. Update the glossary for new or clarified terms and record an architectural decision when it involves a lasting tradeoff. Keep private records out of the drawing. If a related file is outside the permitted scope, identify the pending update.
+
+Remove a question only after applying its answer. Retire follow-ups that no longer apply, keeping the prior version as history. Preserve all other open questions, updating their links where needed. Verify the revised drawing against the answers. A copied prompt alone changes nothing.
+
 ## Work from feedback
 
-The studio cannot send anything. The user presses **Copy for agent** and pastes the text into the chat.
+The studio cannot send anything. The user copies the Edit prompt or notes and pastes the text into the chat. An edit changes the drawing and its records only.
 
 1. Open the referenced drawing in your local library. If it is unavailable, ask for the drawing file. The compact notes identify the chart, step, side and part when applicable. Check that the drawing and version match. If the version is older, compare before applying.
 2. Treat each note as something to check. A note on Current says the facts are wrong. A note on After asks for a change. A note belongs to what it asks for: if the change shows in another chart, draw it there and say where in the answer.
 3. Copy `drawing.js` to `versions/` before changing it.
-4. Update the drawing and raise its version. Write any answers into the matching question.
+4. [Apply answers](#apply-answers) and notes together, then raise the drawing version once.
 5. Add every note to `feedback` with its ID and your answer, also when you changed nothing. A reopened note gets a new answer in place of the old one.
 6. Ask the user to press Refresh and look again. They can send more notes as often as they like.
 
@@ -208,7 +247,7 @@ If a rule would remove a permission question or change the fixed symbols, say so
 
 **Implement** in the studio copies a building prompt that names its scope. Drawing or copying never gives permission to start building. When the user pastes the prompt into the chat, or clearly tells you to build the drawing, that is their approval of that version and the request to build its scope, and nothing more. Don't ask them to approve it again. It does not cover spending money, publishing, contacting anyone, or deleting files or data that no approved step names.
 
-1. Save the approved version in `versions/`. Write any answers in the prompt into the matching question. If an answer changes the way of working drawn, update After too and use that as `agreed`. If an open question or a part that may be out of date changes what you would build, ask now, before you build that step. Leave the others open and carry on.
+1. Save the approved version in `versions/`. [Apply answers](#apply-answers) in the prompt within the approved scope. If an answer changes the way of working drawn, update After too and use that as `agreed`. If an open question or a part that may be out of date changes what you would build, ask now, before you build that step. Leave the others open and carry on.
 2. Build the steps in the scope.
 3. Check every step in the real thing, not in your own report of it. Note what you did to check and what you saw.
 4. If a step is missing or different, fix it and check again. If it has to be different, say why and ask the user to accept that. If the user asked for the difference, it counts as accepted. Test on copies or made-up data, never on real records. Repeat until every step matches or the user accepted the difference. If you have to stop early, record it as it is.
