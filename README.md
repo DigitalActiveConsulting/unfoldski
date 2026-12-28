@@ -22,6 +22,12 @@ It works for code and for any other way of working, such as handling orders or h
 4. **Approve.** Copy the Implement prompt into the chat. Nothing is built before that.
 5. **Check.** The agent builds it and shows where the result matches the drawing and where it differs.
 
+## Questions on a drawing
+
+Open **Cake orders (practice)**. Select a **?** on the drawing or open **Questions** to see every round together. Answer in any order, copy the Edit prompt and paste it into your agent chat. The agent updates the drawing and removes the questions it resolved. Refresh to see the result.
+
+Open **More** and choose **Grill** for another pass at open decisions or **Audit** to check the drawing against evidence. Both give you a prompt to review and paste. Only Implement approves a build.
+
 ## Install
 
 **Claude Code**, version 2.1.337 or later:
@@ -68,7 +74,8 @@ In Claude Code, type `/unfoldski` instead of `$unfoldski`. Plain words work too:
 ## On your computer
 
 - Everything is in `~/temp/unfoldski/`: the page and your drawings, 3.9 MB to start with.
-- Works offline. No account, server, Node or Python.
+- The offline page needs no account, server, Node or Python.
+- An optional [private preview](plugins/unfoldski/skills/unfoldski/SKILL.md#private-preview) uses Python 3 and Tailscale to share one drawing with your own devices for 24 hours. Updates keep the same link. Closing the preview leaves the local Studio intact.
 - Notes stay in your browser until you copy them to your agent.
 
 To remove it, run `/plugin uninstall unfoldski@digital-active-skills` in Claude Code, or delete the `unfoldski` skill folder in Codex and Antigravity. Then delete `~/temp/unfoldski/`. Notes go when you clear the browser's data for the page.

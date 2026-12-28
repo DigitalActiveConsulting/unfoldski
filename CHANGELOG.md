@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-28)
+
+- Open questions from the drawing and answer any round, even before planning implementation.
+- Copy answers and notes together in Edit. The agent applies decisions and removes resolved questions.
+- Use Grill to find open decisions and Audit to check the drawing against evidence.
+- Preview one drawing on your own Tailscale devices for 24 hours with the optional Python helper.
+
 ## 1.0.2 (2026-12-24)
 
 - Copy open notes and answers with a drawing reference instead of embedding the whole drawing.
